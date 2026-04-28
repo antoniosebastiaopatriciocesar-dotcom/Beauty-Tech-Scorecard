@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Oréal Beauty Tech – Event Scorecard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --purple: #7B2FBE;
+    --blue: #4A74F3;
+    --teal: #2EC4B6;
+    --green: #1DB954;
+    --black: #111111;
+    --bg: #f6f6f8;
+    --card: #ffffff;
+    --border: #e4e4e4;
+    --text: #1a1a1a;
+    --muted: #888;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .g-text {
+    background: linear-gradient(90deg, #7B2FBE 0%, #4A74F3 35%, #2EC4B6 70%, #1DB954 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .g-bg {
+    background: linear-gradient(90deg, #7B2FBE 0%, #4A74F3 35%, #2EC4B6 70%, #1DB954 100%);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,.06);
+  }
+  .header-logo-block { display: flex; flex-direction: column; gap: 1px; }
+  .loreal-wordmark {
+    font-size: 0.6rem; font-weight: 900; letter-spacing: 0.32em;
+    text-transform: uppercase; color: #111; font-style: normal; line-height: 1;
+  }
+  .bt-wordmark {
+    font-size: 1.05rem; font-weight: 900; letter-spacing: 0.07em;
+    text-transform: uppercase; line-height: 1;
+  }
+  .header-right-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: right; }
+  .header-right-event {
+    font-size: 0.88rem; font-weight: 800; color: var(--text); text-align: right;
+    max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .header-gradient-bar { height: 3px; width: 100%; position: absolute; bottom: 0; left: 0; }
+
+  .wrap { max-width: 680px; margin: 0 auto; padding: 44px 20px 80px; }
+
+  .intro-hero { text-align: center; padding: 52px 20px 0; margin-bottom: 36px; }
+  .intro-hero-eyebrow {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .intro-hero-title { font-size: 2.6rem; font-weight: 900; line-height: 1.1; margin-bottom: 14px; }
+  .intro-hero-sub { font-size: 0.92rem; color: var(--muted); line-height: 1.7; max-width: 460px; margin: 0 auto; }
+  .intro-divider { height: 3px; width: 60px; border-radius: 999px; margin: 22px auto 0; }
+
+  .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 40px 44px; }
+  .card-title {
+    font-size: 0.95rem; font-weight: 800; color: var(--text);
+    margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block; font-size: 0.73rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 13px 16px; font-size: 0.95rem; outline: none;
+    transition: border-color .2s, box-shadow .2s; color: var(--text);
+    background: #fafafa; font-family: inherit;
+  }
+  .field input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(74,116,243,.1); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .btn-start {
+    width: 100%; padding: 15px; border-radius: 12px; border: none;
+    font-size: 1rem; font-weight: 800; cursor: pointer; color: #fff;
+    background: linear-gradient(90deg, #7B2FBE 0%, #4A74F3 40%, #2EC4B6 75%, #1DB954 100%);
+    transition: opacity .2s, transform .15s; font-family: inherit;
+    margin-top: 8px; letter-spacing: 0.02em;
+  }
+  .btn-start:hover { opacity: .88; transform: translateY(-1px); }
+
+  .risk-banner {
+    background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: var(--radius);
+    padding: 18px 22px; margin-bottom: 28px; display: flex; gap: 14px; align-items: flex-start;
+  }
+  .risk-icon { font-size: 1.3rem; flex-shrink: 0; padding-top: 1px; }
+  .risk-body h3 { font-size: 0.88rem; font-weight: 800; color: #92400e; margin-bottom: 5px; }
+  .risk-body p { font-size: 0.82rem; color: #78350f; line-height: 1.55; }
+  .risk-toggle { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .risk-toggle span { font-size: 0.82rem; font-weight: 700; color: #92400e; }
+  .switch { position: relative; display: inline-block; width: 42px; height: 22px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #d1d5db; border-radius: 22px; transition: .25s; }
+  .slider:before {
+    content: ""; position: absolute; height: 16px; width: 16px;
+    left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .25s;
+  }
+  input:checked + .slider { background: #ef4444; }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  .progress-wrap { margin-bottom: 28px; }
+  .progress-meta {
+    display: flex; justify-content: space-between; font-size: 0.73rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px;
+  }
+  .progress-track { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #7B2FBE, #4A74F3, #2EC4B6, #1DB954);
+    transition: width .4s ease;
+  }
+
+  .sec-divider { display: flex; align-items: center; gap: 12px; margin: 28px 0 16px; }
+  .sec-divider .line { flex: 1; height: 1px; background: var(--border); }
+  .sec-divider .tag {
+    font-size: 0.67rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.14em; color: var(--muted);
+    padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--border); white-space: nowrap;
+  }
+
+  .q-card {
+    background: var(--card); border-radius: 12px; border: 1.5px solid var(--border);
+    padding: 22px 24px; margin-bottom: 10px; transition: box-shadow .2s, border-color .2s;
+  }
+  .q-card.answered { border-color: transparent; box-shadow: 0 0 0 1.5px #4A74F3, 0 2px 12px rgba(74,116,243,.08); }
+  .q-num { font-size: 0.67rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 6px; }
+  .q-text { font-size: 0.93rem; font-weight: 600; line-height: 1.5; color: var(--text); margin-bottom: 14px; }
+  .options { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    padding: 10px 16px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fafafa; font-size: 0.87rem; font-weight: 500;
+    cursor: pointer; text-align: left; transition: all .15s;
+    color: var(--text); font-family: inherit; width: 100%;
+  }
+  .opt:hover { border-color: #4A74F3; background: #f0f4ff; }
+  .opt.selected {
+    border-color: transparent; color: #fff; font-weight: 700;
+    background: linear-gradient(90deg, #7B2FBE 0%, #4A74F3 40%, #2EC4B6 75%, #1DB954 100%);
+  }
+
+  .submit-area { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .btn-submit {
+    padding: 15px 52px; border-radius: 12px; border: none; font-size: 1rem; font-weight: 800;
+    cursor: pointer; color: #fff;
+    background: linear-gradient(90deg, #7B2FBE 0%, #4A74F3 40%, #2EC4B6 75%, #1DB954 100%);
+    transition: opacity .2s, transform .15s; letter-spacing: 0.03em; font-family: inherit;
+  }
+  .btn-submit:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: .3; cursor: not-allowed; transform: none; }
+  .submit-hint { font-size: 0.8rem; color: var(--muted); text-align: center; }
+
+  .result-card {
+    background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
+    padding: 52px 44px 44px; text-align: center;
+  }
+  .score-ring {
+    width: 148px; height: 148px; border-radius: 50%;
+    background: linear-gradient(135deg, #7B2FBE, #4A74F3, #2EC4B6, #1DB954);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px; box-shadow: 0 8px 40px rgba(74,116,243,.22);
+  }
+  .score-inner {
+    width: 122px; height: 122px; border-radius: 50%; background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-num {
+    font-size: 2.6rem; font-weight: 900; line-height: 1;
+    background: linear-gradient(90deg, #7B2FBE, #4A74F3, #2EC4B6, #1DB954);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .score-denom { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .result-verdict { font-size: 1.55rem; font-weight: 900; margin-bottom: 12px; color: var(--text); }
+  .result-action { font-size: 0.95rem; color: var(--muted); line-height: 1.7; max-width: 480px; margin: 0 auto 28px; }
+  .result-meta {
+    background: #f7f7f9; border-radius: 10px; padding: 16px 20px; font-size: 0.83rem;
+    color: var(--muted); margin-bottom: 20px; border: 1px solid var(--border);
+    text-align: left; display: flex; flex-direction: column; gap: 5px;
+  }
+  .result-meta strong { color: var(--text); }
+
+  .sync-status {
+    border-radius: 10px; padding: 13px 18px; font-size: 0.83rem;
+    margin-bottom: 24px; border: 1px solid; text-align: center; font-weight: 600;
+  }
+  .sync-status.syncing { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .sync-status.success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .sync-status.error   { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+  .breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 28px; text-align: left; }
+  .bk-item { background: #fafafa; border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border); }
+  .bk-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .bk-val { font-size: 1.15rem; font-weight: 900; color: var(--text); }
+  .bk-max { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .btn-download {
+    padding: 13px 28px; border-radius: 10px; border: none; font-size: 0.9rem;
+    font-weight: 800; cursor: pointer; color: #fff; font-family: inherit;
+    background: linear-gradient(90deg, #7B2FBE 0%, #4A74F3 40%, #2EC4B6 75%, #1DB954 100%);
+    transition: opacity .2s;
+  }
+  .btn-download:hover { opacity: .88; }
+  .btn-restart {
+    padding: 13px 28px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: transparent; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    color: var(--text); font-family: inherit; transition: border-color .2s;
+  }
+  .btn-restart:hover { border-color: #4A74F3; }
+
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    z-index: 999; align-items: center; justify-content: center;
+  }
+  .overlay.show { display: flex; }
+  .overlay-box {
+    background: #fff; border-radius: 18px; padding: 44px 40px; max-width: 440px;
+    text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,.22); margin: 0 20px;
+  }
+  .overlay-icon { font-size: 2.8rem; margin-bottom: 14px; }
+  .overlay-box h2 { font-size: 1.25rem; font-weight: 900; color: #ef4444; margin-bottom: 8px; }
+  .overlay-box p { font-size: 0.88rem; color: #555; line-height: 1.6; margin-bottom: 22px; }
+  .btn-ok {
+    padding: 11px 30px; border-radius: 10px; border: none; background: var(--black);
+    color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: var(--black); color: #fff; padding: 12px 26px; border-radius: 999px;
+    font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity .3s; z-index: 9999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(29,107,212,.3); border-top-color: #1d4ed8;
+    border-radius: 50%; animation: spin .7s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    .card, .result-card { padding: 28px 20px; }
+    .wrap { padding: 28px 14px 60px; }
+    .field-row { grid-template-columns: 1fr; }
+    .breakdown { grid-template-columns: 1fr; }
+    .site-header { padding: 0 20px; }
+    .intro-hero-title { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-icon">🚫</div>
+    <h2>Reputational Risk — DEALBREAKER</h2>
+    <p>A high reputational risk has been flagged. Any controversies (ethical, environmental, social, political…) linked to this event or its organizers represent a <strong>dealbreaker</strong>. L'Oréal should <strong>not participate</strong> regardless of the score.</p>
+    <button class="btn-ok" onclick="closeOverlay()">Understood</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="site-header">
+  <div class="header-logo-block">
+    <div class="loreal-wordmark">L'Oréal</div>
+    <div class="bt-wordmark g-text">Beauty Tech</div>
+  </div>
+  <div id="headerEventInfo" style="display:none">
+    <div class="header-right-label">Evaluating</div>
+    <div class="header-right-event" id="headerEventName"></div>
+  </div>
+  <div class="header-gradient-bar g-bg"></div>
+</div>
+
+<div class="page active" id="page-intro">
+  <div class="intro-hero">
+    <div class="intro-hero-eyebrow">L'Oréal Beauty Tech</div>
+    <div class="intro-hero-title"><span class="g-text">Event Scorecard</span></div>
+    <p class="intro-hero-sub">
+      Evaluate whether a tech event deserves L'Oréal Beauty Tech's participation.
+      Answer 10 questions and get an instant recommendation.
+    </p>
+    <div class="intro-divider g-bg"></div>
+  </div>
+  <div class="wrap" style="padding-top:0">
+    <div class="card">
+      <div class="card-title">Your Information</div>
+      <div class="field">
+        <label>Your Email Address *</label>
+        <input type="email" id="userEmail" placeholder="firstname.lastname@loreal.com">
+      </div>
+      <div class="field">
+        <label>Event Name *</label>
+        <input type="text" id="eventName" placeholder="e.g. VivaTech 2025">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Event Date</label>
+          <input type="date" id="eventDate">
+        </div>
+        <div class="field">
+          <label>Event Location</label>
+          <input type="text" id="eventLocation" placeholder="e.g. Paris, France">
+        </div>
+      </div>
+      <button class="btn-start" onclick="startScorecard()">Start Evaluation →</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-scorecard">
+  <div class="wrap">
+    <div class="risk-banner">
+      <div class="risk-icon">⚠</div>
+      <div class="risk-body">
+        <h3>Reputational Risk — Prerequisite Check</h3>
+        <p>Before scoring, evaluate the reputational risk of this event. Any controversies (ethical, environmental, social, political…) linked to the event or its organizers that could represent a high risk should be considered as a <strong>dealbreaker</strong>.</p>
+        <div class="risk-toggle">
+          <span>High reputational risk detected:</span>
+          <label class="switch">
+            <input type="checkbox" id="riskSwitch" onchange="toggleRisk()">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>Progress</span>
+        <span id="progressText">0 / 10 answered</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="submit-area">
+      <button class="btn-submit" id="submitBtn" disabled onclick="submitScorecard()">
+        Submit & Get My Result →
+      </button>
+      <div class="submit-hint" id="submitHint">Answer all 10 questions to unlock your result.</div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-result">
+  <div class="wrap">
+    <div class="result-card">
+      <div class="score-ring">
+        <div class="score-inner">
+          <div class="score-num" id="rScore">—</div>
+          <div class="score-denom">/ 100</div>
+        </div>
+      </div>
+      <div class="result-verdict" id="rVerdict"></div>
+      <div class="result-action" id="rAction"></div>
+      <div class="result-meta" id="rMeta"></div>
+      <div class="sync-status syncing" id="syncStatus">
+        <span class="spinner"></span> Saving to Google Sheets…
+      </div>
+      <div class="breakdown" id="rBreakdown"></div>
+      <div class="result-btns">
+        <button class="btn-download" onclick="downloadExcel()">⬇ Download Excel</button>
+        <button class="btn-restart" onclick="restartScorecard()">↺ New Evaluation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ✅ YOUR SHEETDB URL
+const SHEETDB_URL = 'https://sheetdb.io/api/v1/rk6rr85vgxyrh';
+
+const SECTIONS = [
+  {
+    label: "Strategic & Thematic Fit",
+    questions: [
+      {
+        id: "q1", max: 20,
+        text: "Thematic Alignment: Are the themes aligned with L'Oréal Beauty Tech's priorities (AI, Data, Consumer Experience, Sustainable Tech...)?",
+        options: [
+          { label: "Complete alignment", value: 20 },
+          { label: "Partial alignment", value: 10 },
+          { label: "Low / No alignment", value: 0 }
+        ]
+      },
+      {
+        id: "q2", max: 10,
+        text: "Event Maturity & Reputation: Is the event a must-attend with a track record of success and recognized organizers?",
+        options: [
+          { label: "Historic / Must-attend", value: 10 },
+          { label: "Established / Growing", value: 7 },
+          { label: "Recent but promising", value: 4 },
+          { label: "Unknown", value: 0 }
+        ]
+      }
+    ]
+  },
+  {
+    label: "Audience & Influence",
+    questions: [
+      {
+        id: "q3", max: 10,
+        text: "Audience Fit: Does the main audience match our strategic targets (C-Level, Tech Leaders, Startup ecosystem, Talents)?",
+        options: [
+          { label: "Perfect match — C-Level / Tech Leaders", value: 10 },
+          { label: "Partial match", value: 5 },
+          { label: "Off-target", value: 0 }
+        ]
+      },
+      {
+        id: "q4", max: 5,
+        text: "Audience Nature: What is the nature of the audience?",
+        options: [
+          { label: "B2B or Strategic Mixed", value: 5 },
+          { label: "B2C only", value: 2 }
+        ]
+      },
+      {
+        id: "q5", max: 5,
+        text: "Geographic Reach: What is the scale and reach of the event?",
+        options: [
+          { label: "Global", value: 5 },
+          { label: "Regional", value: 3 },
+          { label: "Local", value: 1 }
+        ]
+      },
+      {
+        id: "q6", max: 10,
+        text: "PR & Media Potential: Does the event generate strong media coverage (Tier 1 media, tech influencers, verified media partners)?",
+        options: [
+          { label: "Strong coverage", value: 10 },
+          { label: "Medium coverage", value: 5 },
+          { label: "Low / No coverage", value: 0 }
+        ]
+      }
+    ]
+  },
+  {
+    label: "Context & Competitive Landscape",
+    questions: [
+      {
+        id: "q7", max: 10,
+        text: "Market Relevance: Is the location a strategic hub or priority market for L'Oréal?",
+        options: [
+          { label: "Highly strategic hub", value: 10 },
+          { label: "Secondary market", value: 5 },
+          { label: "Low interest", value: 0 }
+        ]
+      },
+      {
+        id: "q8", max: 15,
+        text: "Competitive Landscape: Are our direct beauty competitors or indirect tech competitors known to be present?",
+        options: [
+          { label: "Tech giants + beauty competitors", value: 15 },
+          { label: "Tech giants, no beauty competitor", value: 10 },
+          { label: "Indirect presence only", value: 5 },
+          { label: "No competitors present", value: 0 }
+        ]
+      },
+      {
+        id: "q9", max: 5,
+        text: "Calendar Fit: Does the date fit well with the Group's agenda (no major conflicts with internal events, launches, or other key trade shows)?",
+        options: [
+          { label: "Perfect fit", value: 5 },
+          { label: "Minor conflict", value: 3 },
+          { label: "Major conflict", value: 0 }
+        ]
+      }
+    ]
+  },
+  {
+    label: "Conditions of Participation",
+    questions: [
+      {
+        id: "q10", max: 10,
+        text: "Potential Impact Level: What is the best confirmed or highly probable activation format for L'Oréal?",
+        options: [
+          { label: "Keynote + Booth", value: 10 },
+          { label: "Keynote only", value: 8 },
+          { label: "Panel / Fireside chat", value: 5 },
+          { label: "Participation through partner only", value: 3 },
+          { label: "Attendee only", value: 0 }
+        ]
+      }
+    ]
+  }
+];
+
+const TOTAL_Q = SECTIONS.reduce((s, sec) => s + sec.questions.length, 0);
+let answers = {};
+let userData = {};
+let lastPayload = null;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startScorecard() {
+  const email = document.getElementById('userEmail').value.trim();
+  const name  = document.getElementById('eventName').value.trim();
+  if (!email || !name) {
+    alert('Please fill in your email address and the event name before continuing.');
+    return;
+  }
+  if (!email.includes('@')) {
+    alert('Please enter a valid email address.');
+    return;
+  }
+  userData = {
+    email,
+    eventName: name,
+    eventDate: document.getElementById('eventDate').value || '—',
+    eventLocation: document.getElementById('eventLocation').value.trim() || '—'
+  };
+  document.getElementById('headerEventName').textContent = name;
+  document.getElementById('headerEventInfo').style.display = 'block';
+  answers = {};
+  buildQuestions();
+  showPage('page-scorecard');
+}
+
+function buildQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  let qNum = 0;
+  SECTIONS.forEach(sec => {
+    const d = document.createElement('div');
+    d.className = 'sec-divider';
+    d.innerHTML = `<div class="line"></div><div class="tag">${sec.label}</div><div class="line"></div>`;
+    container.appendChild(d);
+    sec.questions.forEach(q => {
+      qNum++;
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = 'card-' + q.id;
+      card.innerHTML = `
+        <div class="q-num">Question ${qNum} of ${TOTAL_Q}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="options">
+          ${q.options.map(opt =>
+            `<button class="opt" onclick="selectAnswer('${q.id}',${opt.value},this)">${opt.label}</button>`
+          ).join('')}
+        </div>`;
+      container.appendChild(card);
+    });
+  });
+  updateProgress();
+}
+
+function selectAnswer(qId, value, btn) {
+  answers[qId] = value;
+  const card = document.getElementById('card-' + qId);
+  card.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  card.classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  document.getElementById('progressFill').style.width = (answered / TOTAL_Q * 100) + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${TOTAL_Q} answered`;
+  const remaining = TOTAL_Q - answered;
+  document.getElementById('submitBtn').disabled = answered < TOTAL_Q;
+  document.getElementById('submitHint').textContent = answered === TOTAL_Q
+    ? 'All questions answered — ready to submit!'
+    : `${remaining} question${remaining > 1 ? 's' : ''} remaining.`;
+}
+
+function toggleRisk() {
+  if (document.getElementById('riskSwitch').checked)
+    document.getElementById('overlay').classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function submitScorecard() {
+  const sectionScores = SECTIONS.map(sec => ({
+    label: sec.label,
+    max: sec.questions.reduce((s, q) => s + q.max, 0),
+    score: sec.questions.reduce((s, q) => s + (answers[q.id] || 0), 0)
+  }));
+  const total = sectionScores.reduce((s, sec) => s + sec.score, 0);
+  const isRisk = document.getElementById('riskSwitch').checked;
+  const timestamp = new Date().toLocaleString('fr-FR');
+
+  let verdict, action;
+  if (isRisk) {
+    verdict = 'Dealbreaker';
+    action = 'A high reputational risk has been detected. Do not allocate resources or participate in this event, regardless of the score.';
+  } else if (total >= 80) {
+    verdict = 'Must-Have';
+    action = 'Strong investment recommended. Secure a premium sponsorship, a C-Level keynote slot, and plan a strong PR & social media activation around this event.';
+  } else if (total >= 60) {
+    verdict = 'High Potential';
+    action = 'Participation is recommended. Adjust the level of investment based on available budget and bandwidth — consider a panel, expert speaker slot, targeted scouting, or networking activation.';
+  } else if (total >= 40) {
+    verdict = 'Opportunistic / Watchlist';
+    action = 'Attend as a scout only, or keep this event on the watchlist for the following year. Do not commit significant resources at this stage.';
+  } else {
+    verdict = 'Discard';
+    action = 'Do not allocate resources to this event. The score does not justify participation.';
+  }
+
+  lastPayload = {
+    "Timestamp":         timestamp,
+    "Email":             userData.email,
+    "Event Name":        userData.eventName,
+    "Event Date":        userData.eventDate,
+    "Event Location":    userData.eventLocation,
+    "Reputational Risk": isRisk ? 'YES' : 'NO',
+    "Total Score":       total,
+    "Verdict":           verdict,
+    "Section 1":         sectionScores[0].score + ' / ' + sectionScores[0].max,
+    "Section 2":         sectionScores[1].score + ' / ' + sectionScores[1].max,
+    "Section 3":         sectionScores[2].score + ' / ' + sectionScores[2].max,
+    "Section 4":         sectionScores[3].score + ' / ' + sectionScores[3].max,
+    "Q1":  answers.q1  ?? '—', "Q2":  answers.q2  ?? '—',
+    "Q3":  answers.q3  ?? '—', "Q4":  answers.q4  ?? '—',
+    "Q5":  answers.q5  ?? '—', "Q6":  answers.q6  ?? '—',
+    "Q7":  answers.q7  ?? '—', "Q8":  answers.q8  ?? '—',
+    "Q9":  answers.q9  ?? '—', "Q10": answers.q10 ?? '—'
+  };
+
+  document.getElementById('rScore').textContent = total;
+  document.getElementById('rVerdict').textContent = verdict;
+  document.getElementById('rAction').textContent = action;
+  document.getElementById('rMeta').innerHTML = `
+    <div><strong>Evaluator:</strong> ${userData.email}</div>
+    <div><strong>Event:</strong> ${userData.eventName}</div>
+    <div><strong>Date:</strong> ${userData.eventDate} &nbsp;·&nbsp; <strong>Location:</strong> ${userData.eventLocation}</div>
+    <div><strong>Submitted:</strong> ${timestamp}</div>
+  `;
+  document.getElementById('rBreakdown').innerHTML = sectionScores.map(s => `
+    <div class="bk-item">
+      <div class="bk-label">${s.label}</div>
+      <div class="bk-val">${s.score} <span class="bk-max">/ ${s.max} pts</span></div>
+    </div>
+  `).join('');
+
+  const syncEl = document.getElementById('syncStatus');
+  syncEl.className = 'sync-status syncing';
+  syncEl.innerHTML = '<span class="spinner"></span> Saving to Google Sheets…';
+
+  showPage('page-result');
+
+  // ✅ FIXED — directly calls SheetDB, no broken condition
+  fetch(SHEETDB_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({ data: [lastPayload] })
+  })
+  .then(res => res.json())
+  .then(res => {
+    if (res.created) {
+      syncEl.className = 'sync-status success';
+      syncEl.innerHTML = '✅ Submission saved to Google Sheets!';
+      showToast('✅ Saved to Google Sheets');
+    } else {
+      syncEl.className = 'sync-status error';
+      syncEl.innerHTML = '❌ Sheets error: ' + JSON.stringify(res) + ' — Download Excel as backup.';
+    }
+  })
+  .catch(err => {
+    syncEl.className = 'sync-status error';
+    syncEl.innerHTML = '❌ Network error. Download Excel to keep your data.';
+    console.error('SheetDB error:', err);
+  });
+}
+
+function downloadExcel() {
+  if (!lastPayload) return;
+  const ws = XLSX.utils.json_to_sheet([lastPayload]);
+  ws['!cols'] = Object.keys(lastPayload).map(k => ({ wch: Math.max(k.length + 4, 20) }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Scorecard');
+  const date = new Date().toISOString().slice(0, 10);
+  const safeName = (lastPayload['Event Name'] || 'event').replace(/[^a-z0-9]/gi, '_');
+  XLSX.writeFile(wb, `BeautyTech_Scorecard_${safeName}_${date}.xlsx`);
+  showToast('✅ Excel downloaded');
+}
+
+function restartScorecard() {
+  ['userEmail','eventName','eventLocation'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('eventDate').value = '';
+  document.getElementById('riskSwitch').checked = false;
+  document.getElementById('headerEventInfo').style.display = 'none';
+  answers = {}; userData = {}; lastPayload = null;
+  showPage('page-intro');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
