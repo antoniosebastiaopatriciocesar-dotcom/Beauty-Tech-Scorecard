@@ -1,0 +1,1 @@
+# Beauty-Tech-Scorecard
